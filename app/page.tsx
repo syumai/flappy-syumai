@@ -187,8 +187,10 @@ export default function Home() {
   }, [drawScene]);
 
   useEffect(() => {
-    const savedBest = Number(window.localStorage.getItem("flappy-syumai-best") || 0);
-    setBest(savedBest);
+    const frame = requestAnimationFrame(() => {
+      setBest(Number(window.localStorage.getItem("flappy-syumai-best") || 0));
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -209,7 +211,7 @@ export default function Home() {
     });
   }, []);
 
-  const loop = useCallback((time: number) => {
+  const loop = useCallback(function loop(time: number) {
     if (!lastTime.current) lastTime.current = time;
     const multiplier = Math.min(2, (time - lastTime.current) / 16.67);
     lastTime.current = time;
