@@ -7,7 +7,9 @@ export function selectLocale(acceptLanguage: string | null): Locale {
   let selected: Locale = "en";
   let bestWeight = 0;
   for (const preference of acceptLanguage?.split(",") ?? []) {
-    const match = /^([a-z]+)(?:-[a-z0-9]+)*(?:\s*;\s*q\s*=\s*(0(?:\.\d+)?|1(?:\.0+)?))?$/i.exec(preference.trim());
+    const match = /^([a-z]+)(?:-[a-z0-9]+)*(?:\s*;\s*q\s*=\s*(0(?:\.\d+)?|1(?:\.0+)?))?$/i.exec(
+      preference.trim(),
+    );
     if (!match) continue;
 
     const language = match[1].toLowerCase();

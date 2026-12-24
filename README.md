@@ -19,16 +19,17 @@
 ## Development
 
 - Use Node.js 24.22 or later in the 24.x series and npm. See [package.json](package.json) for all supported versions.
-- Run `npm ci` to install dependencies, then `npm run dev` to start the development server.
-- Run `npm run build` to build the Worker and static assets with vinext and the Cloudflare Vite plugin.
-- Run `npm start` to preview the production build locally.
+- Run `npm ci` to install the project’s pinned version of Vite+ and its dependencies. No global CLI is required.
+- Run `npm run dev` (`vp dev`) to start the vinext development server.
+- Run `npm run build` (`vp build`) to build the Worker and static assets using the Cloudflare Vite plugin.
+- Run `npm start` or `npm run preview` (`vp preview`) to preview the production build locally.
 
 ## Checks
 
-- `npm run lint` runs ESLint.
-- `npm run typecheck` checks TypeScript types.
-- `npm test` builds the Worker and checks language selection, rendered HTML, social metadata, and assets.
-- `npm run deploy:check` runs all three checks and a Cloudflare deployment dry run without uploading files.
+- `npm run check` runs Vite+ formatting, lint, and type checks.
+- `npm run fmt` formats the project. Use `npm run lint` or `npm run typecheck` for individual checks.
+- `npm test` builds the Worker and runs the Vitest suite with `vp test run`. It checks language selection, rendered HTML, social metadata, and assets.
+- `npm run deploy:check` runs the checks and tests, then performs a Cloudflare deployment dry run without uploading files.
 
 ## Deploy to Cloudflare Workers
 

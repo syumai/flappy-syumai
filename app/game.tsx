@@ -1,6 +1,12 @@
 "use client";
 
-import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { Locale } from "./locale";
 import { messages } from "./messages";
 
@@ -41,7 +47,14 @@ const BIRD_X = 48;
 const MAX_DEVICE_PIXEL_RATIO = 3;
 const MAX_MOBILE_DEVICE_PIXEL_RATIO = 2;
 
-function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+function roundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
   const r = Math.min(radius, width / 2, height / 2);
   context.beginPath();
   context.moveTo(x + r, y);
@@ -117,101 +130,109 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
     };
   }, []);
 
-  const drawScene = useCallback((birdY = birdYRef.current, pipes = pipesRef.current, currentScore = scoreRef.current) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const context = prepareCanvas(canvas);
-    if (!context) return;
+  const drawScene = useCallback(
+    (birdY = birdYRef.current, pipes = pipesRef.current, currentScore = scoreRef.current) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const context = prepareCanvas(canvas);
+      if (!context) return;
 
-    context.save();
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.restore();
-    const sky = context.createLinearGradient(0, 0, 0, HEIGHT);
-    sky.addColorStop(0, "#97dbeb");
-    sky.addColorStop(0.7, "#c7e292");
-    sky.addColorStop(1, "#b6d47f");
-    context.fillStyle = sky;
-    context.fillRect(0, 0, WIDTH, HEIGHT);
-
-    context.fillStyle = "#ffdc69";
-    context.beginPath();
-    context.arc(WIDTH - 62, 67, 24, 0, Math.PI * 2);
-    context.fill();
-    context.strokeStyle = "#ffdc6945";
-    context.lineWidth = 8;
-    context.beginPath();
-    context.arc(WIDTH - 62, 67, 29, 0, Math.PI * 2);
-    context.stroke();
-
-    context.strokeStyle = "rgba(255,255,255,.58)";
-    context.lineWidth = 8;
-    context.lineCap = "round";
-    [[74, 107, 92], [212, 164, -16], [326, 244, 18]].forEach(([x, y, angle]) => {
       context.save();
-      context.translate(x, y);
-      context.rotate((angle * Math.PI) / 180);
-      context.beginPath();
-      context.arc(0, 0, 25, Math.PI * 0.1, Math.PI * 1.2);
-      context.stroke();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
       context.restore();
-    });
+      const sky = context.createLinearGradient(0, 0, 0, HEIGHT);
+      sky.addColorStop(0, "#97dbeb");
+      sky.addColorStop(0.7, "#c7e292");
+      sky.addColorStop(1, "#b6d47f");
+      context.fillStyle = sky;
+      context.fillRect(0, 0, WIDTH, HEIGHT);
 
-    pipes.forEach((pipe) => {
-      const drawPipe = (y: number, height: number, capAtBottom: boolean) => {
-        context.fillStyle = "#4e9f43";
-        context.fillRect(pipe.x, y, PIPE_WIDTH, height);
-        context.fillStyle = "#72bd56";
-        for (let stripe = pipe.x + 14; stripe < pipe.x + PIPE_WIDTH; stripe += 22) context.fillRect(stripe, y, 8, height);
-        context.strokeStyle = "#31733a";
-        context.lineWidth = 4;
-        context.strokeRect(pipe.x + 2, y - 2, PIPE_WIDTH - 4, height + 4);
-        context.fillStyle = "#77bf54";
-        const capY = capAtBottom ? y + height - 22 : y;
-        context.fillRect(pipe.x - 8, capY, PIPE_WIDTH + 16, 22);
-        context.strokeRect(pipe.x - 6, capY + 2, PIPE_WIDTH + 12, 18);
-      };
-      drawPipe(0, pipe.top, true);
-      drawPipe(pipe.top + GAP, HEIGHT - pipe.top - GAP, false);
-    });
-
-    const sprite = spriteRef.current;
-    context.save();
-    context.translate(BIRD_X + 24, birdY + 24);
-    context.rotate(phaseRef.current === "playing" ? -0.18 : 0);
-    context.shadowColor = "#4b6a4e";
-    context.shadowOffsetY = 4;
-    context.shadowBlur = 0;
-    if (sprite?.complete) context.drawImage(sprite, -24, -24, 48, 48);
-    else {
-      context.fillStyle = "#f6efcf";
-      roundedRect(context, -21, -21, 42, 42, 10);
+      context.fillStyle = "#ffdc69";
+      context.beginPath();
+      context.arc(WIDTH - 62, 67, 24, 0, Math.PI * 2);
       context.fill();
-    }
-    context.restore();
-
-    context.textAlign = "center";
-    context.font = '700 48px "Fredoka", sans-serif';
-    context.lineWidth = 5;
-    context.strokeStyle = "#5292a5";
-    context.strokeText(String(currentScore), WIDTH / 2, 61);
-    context.fillStyle = "#fff";
-    context.fillText(String(currentScore), WIDTH / 2, 61);
-
-    if (phaseRef.current === "ready") {
-      roundedRect(context, 82, 222, 226, 83, 15);
-      context.fillStyle = "#fff9df";
-      context.fill();
-      context.strokeStyle = "#223a31";
-      context.lineWidth = 4;
+      context.strokeStyle = "#ffdc6945";
+      context.lineWidth = 8;
+      context.beginPath();
+      context.arc(WIDTH - 62, 67, 29, 0, Math.PI * 2);
       context.stroke();
-      context.fillStyle = "#223a31";
-      context.font = '700 20px "Fredoka", sans-serif';
-      context.fillText(canvasText.current.tap, WIDTH / 2, 255);
-      context.font = '700 13px "Zen Maru Gothic", sans-serif';
-      context.fillText(canvasText.current.keys, WIDTH / 2, 280);
-    }
-  }, []);
+
+      context.strokeStyle = "rgba(255,255,255,.58)";
+      context.lineWidth = 8;
+      context.lineCap = "round";
+      [
+        [74, 107, 92],
+        [212, 164, -16],
+        [326, 244, 18],
+      ].forEach(([x, y, angle]) => {
+        context.save();
+        context.translate(x, y);
+        context.rotate((angle * Math.PI) / 180);
+        context.beginPath();
+        context.arc(0, 0, 25, Math.PI * 0.1, Math.PI * 1.2);
+        context.stroke();
+        context.restore();
+      });
+
+      pipes.forEach((pipe) => {
+        const drawPipe = (y: number, height: number, capAtBottom: boolean) => {
+          context.fillStyle = "#4e9f43";
+          context.fillRect(pipe.x, y, PIPE_WIDTH, height);
+          context.fillStyle = "#72bd56";
+          for (let stripe = pipe.x + 14; stripe < pipe.x + PIPE_WIDTH; stripe += 22)
+            context.fillRect(stripe, y, 8, height);
+          context.strokeStyle = "#31733a";
+          context.lineWidth = 4;
+          context.strokeRect(pipe.x + 2, y - 2, PIPE_WIDTH - 4, height + 4);
+          context.fillStyle = "#77bf54";
+          const capY = capAtBottom ? y + height - 22 : y;
+          context.fillRect(pipe.x - 8, capY, PIPE_WIDTH + 16, 22);
+          context.strokeRect(pipe.x - 6, capY + 2, PIPE_WIDTH + 12, 18);
+        };
+        drawPipe(0, pipe.top, true);
+        drawPipe(pipe.top + GAP, HEIGHT - pipe.top - GAP, false);
+      });
+
+      const sprite = spriteRef.current;
+      context.save();
+      context.translate(BIRD_X + 24, birdY + 24);
+      context.rotate(phaseRef.current === "playing" ? -0.18 : 0);
+      context.shadowColor = "#4b6a4e";
+      context.shadowOffsetY = 4;
+      context.shadowBlur = 0;
+      if (sprite?.complete) context.drawImage(sprite, -24, -24, 48, 48);
+      else {
+        context.fillStyle = "#f6efcf";
+        roundedRect(context, -21, -21, 42, 42, 10);
+        context.fill();
+      }
+      context.restore();
+
+      context.textAlign = "center";
+      context.font = '700 48px "Fredoka", sans-serif';
+      context.lineWidth = 5;
+      context.strokeStyle = "#5292a5";
+      context.strokeText(String(currentScore), WIDTH / 2, 61);
+      context.fillStyle = "#fff";
+      context.fillText(String(currentScore), WIDTH / 2, 61);
+
+      if (phaseRef.current === "ready") {
+        roundedRect(context, 82, 222, 226, 83, 15);
+        context.fillStyle = "#fff9df";
+        context.fill();
+        context.strokeStyle = "#223a31";
+        context.lineWidth = 4;
+        context.stroke();
+        context.fillStyle = "#223a31";
+        context.font = '700 20px "Fredoka", sans-serif';
+        context.fillText(canvasText.current.tap, WIDTH / 2, 255);
+        context.font = '700 13px "Zen Maru Gothic", sans-serif';
+        context.fillText(canvasText.current.keys, WIDTH / 2, 280);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -268,51 +289,54 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
     });
   }, []);
 
-  const loop = useCallback(function loop(time: number) {
-    if (!lastTime.current) lastTime.current = time;
-    const multiplier = Math.min(2, (time - lastTime.current) / 16.67);
-    lastTime.current = time;
-    velocity.current += GRAVITY * multiplier;
-    const newY = birdYRef.current + velocity.current * multiplier;
-    birdYRef.current = newY;
+  const loop = useCallback(
+    function loop(time: number) {
+      if (!lastTime.current) lastTime.current = time;
+      const multiplier = Math.min(2, (time - lastTime.current) / 16.67);
+      lastTime.current = time;
+      velocity.current += GRAVITY * multiplier;
+      const newY = birdYRef.current + velocity.current * multiplier;
+      birdYRef.current = newY;
 
-    let nextPipes = pipesRef.current
-      .map((pipe) => ({ ...pipe, x: pipe.x - 2.25 * multiplier }))
-      .filter((pipe) => pipe.x > -PIPE_WIDTH - 8);
+      let nextPipes = pipesRef.current
+        .map((pipe) => ({ ...pipe, x: pipe.x - 2.25 * multiplier }))
+        .filter((pipe) => pipe.x > -PIPE_WIDTH - 8);
 
-    if (time > nextPipe.current) {
-      const top = 85 + Math.random() * 220;
-      nextPipes = [...nextPipes, { x: WIDTH + 12, top, passed: false }];
-      nextPipe.current = time + 1420;
-    }
-
-    let nextScore = scoreRef.current;
-    nextPipes = nextPipes.map((pipe) => {
-      if (!pipe.passed && pipe.x + PIPE_WIDTH < 76) {
-        nextScore += 1;
-        return { ...pipe, passed: true };
+      if (time > nextPipe.current) {
+        const top = 85 + Math.random() * 220;
+        nextPipes = [...nextPipes, { x: WIDTH + 12, top, passed: false }];
+        nextPipe.current = time + 1420;
       }
-      return pipe;
-    });
 
-    const hitPipe = nextPipes.some((pipe) => {
-      const horizontal = BIRD_X + BIRD > pipe.x && BIRD_X < pipe.x + PIPE_WIDTH;
-      const vertical = newY < pipe.top || newY + BIRD > pipe.top + GAP;
-      return horizontal && vertical;
-    });
+      let nextScore = scoreRef.current;
+      nextPipes = nextPipes.map((pipe) => {
+        if (!pipe.passed && pipe.x + PIPE_WIDTH < 76) {
+          nextScore += 1;
+          return { ...pipe, passed: true };
+        }
+        return pipe;
+      });
 
-    pipesRef.current = nextPipes;
-    if (nextScore !== scoreRef.current) {
-      scoreRef.current = nextScore;
-      setScore(nextScore);
-    }
-    drawScene(newY, nextPipes, nextScore);
-    if (newY < 0 || newY + BIRD > HEIGHT || hitPipe) {
-      stop();
-      return;
-    }
-    raf.current = requestAnimationFrame(loop);
-  }, [drawScene, stop]);
+      const hitPipe = nextPipes.some((pipe) => {
+        const horizontal = BIRD_X + BIRD > pipe.x && BIRD_X < pipe.x + PIPE_WIDTH;
+        const vertical = newY < pipe.top || newY + BIRD > pipe.top + GAP;
+        return horizontal && vertical;
+      });
+
+      pipesRef.current = nextPipes;
+      if (nextScore !== scoreRef.current) {
+        scoreRef.current = nextScore;
+        setScore(nextScore);
+      }
+      drawScene(newY, nextPipes, nextScore);
+      if (newY < 0 || newY + BIRD > HEIGHT || hitPipe) {
+        stop();
+        return;
+      }
+      raf.current = requestAnimationFrame(loop);
+    },
+    [drawScene, stop],
+  );
 
   const start = useCallback(() => {
     if (phaseRef.current === "playing") {
@@ -336,11 +360,14 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
     if (phaseRef.current !== "gameover") start();
   }, [start]);
 
-  const handleBoardPointerDown = useCallback((event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    pointerDownHandled.current = true;
-    handleBoardAction();
-  }, [handleBoardAction]);
+  const handleBoardPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      pointerDownHandled.current = true;
+      handleBoardAction();
+    },
+    [handleBoardAction],
+  );
 
   const handleBoardClick = useCallback(() => {
     if (pointerDownHandled.current) {
@@ -373,7 +400,8 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
   }, [start]);
 
   useEffect(() => {
-    const posture = (navigator as Navigator & { readonly devicePosture?: DevicePosture }).devicePosture;
+    const posture = (navigator as Navigator & { readonly devicePosture?: DevicePosture })
+      .devicePosture;
     if (!posture) return;
 
     let previousType = posture.type;
@@ -394,19 +422,23 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
       text: `${text.post(score)} #flappysyumai`,
       url: window.location.href,
     });
-    window.open(`https://twitter.com/intent/tweet?${params.toString()}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `https://twitter.com/intent/tweet?${params.toString()}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   }
 
   return (
     <main className="arcade-shell">
       <div className="language-picker" role="group" aria-label={text.language}>
-        {(["auto", "ja", "en"] as const).map(language => (
+        {(["auto", "ja", "en"] as const).map((language) => (
           <button
             type="button"
             key={language}
             lang={language === "auto" ? locale : language}
             aria-pressed={preference === language}
-            onClick={event => {
+            onClick={(event) => {
               selectLanguage(language);
               if (event.detail > 0) event.currentTarget.blur();
             }}
@@ -417,31 +449,58 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
       </div>
       <section className="intro">
         <p className="eyebrow">{text.tagline}</p>
-        <h1>Flappy <span>syumai</span></h1>
+        <h1>
+          Flappy <span>syumai</span>
+        </h1>
         <p className="lead">{text.intro}</p>
-        <div className="how-to"><kbd>SPACE</kbd><span>{text.controls}</span></div>
-        <div className="flavor-tags">{text.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+        <div className="how-to">
+          <kbd>SPACE</kbd>
+          <span>{text.controls}</span>
+        </div>
+        <div className="flavor-tags">
+          {text.tags.map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+        </div>
       </section>
 
       <section className="game-card" aria-label={text.game}>
-        <div className="game-topbar"><span>FLAPPY SYUMAI</span><span>{text.bestLabel} {best}</span></div>
+        <div className="game-topbar">
+          <span>FLAPPY SYUMAI</span>
+          <span>
+            {text.bestLabel} {best}
+          </span>
+        </div>
         <div className="game-stage">
-          <button className="game-board" onPointerDown={handleBoardPointerDown} onClick={handleBoardClick} aria-label={text.board}>
+          <button
+            className="game-board"
+            onPointerDown={handleBoardPointerDown}
+            onClick={handleBoardClick}
+            aria-label={text.board}
+          >
             <canvas ref={canvasRef} className="game-canvas" aria-hidden="true" />
           </button>
           {phase === "gameover" && (
             <div className="result-overlay" role="dialog" aria-label={text.result}>
               <p>{text.gameOver}</p>
-              <h2><strong>{score}</strong> {text.unit(score)}!</h2>
+              <h2>
+                <strong>{score}</strong> {text.unit(score)}!
+              </h2>
               <span>{text.sharePrompt}</span>
               <button className="share-button" onClick={shareScore}>
                 <span aria-hidden="true">𝕏</span> {text.share}
               </button>
-              <button className="restart-button" onClick={start}>{text.retry} <kbd>R</kbd></button>
+              <button className="restart-button" onClick={start}>
+                {text.retry} <kbd>R</kbd>
+              </button>
             </div>
           )}
         </div>
-        <div className="game-footer"><span>{text.best}</span><strong>{best}</strong><span>{text.unit(best)}</span></div>
+        <div className="game-footer">
+          <span>{text.best}</span>
+          <strong>{best}</strong>
+          <span>{text.unit(best)}</span>
+        </div>
       </section>
 
       <aside className="share-card">

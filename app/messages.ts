@@ -1,11 +1,12 @@
-const points = (score: number) => score === 1 ? "point" : "points";
+const points = (score: number) => (score === 1 ? "point" : "points");
 
 export const messages = {
   en: {
     language: "Language",
     auto: "Auto",
     title: "Flappy syumai | Fly, syumai, fly!",
-    description: "Guide a flying dumpling through the gaps between pipes. Beat your best score and share it on X.",
+    description:
+      "Guide a flying dumpling through the gaps between pipes. Beat your best score and share it on X.",
     tagline: "FLY HIGH, SYUMAI!",
     intro: "Guide your flying dumpling through the gaps between the pipes.",
     controls: "or tap to jump",
@@ -32,7 +33,8 @@ export const messages = {
     language: "言語",
     auto: "自動",
     title: "Flappy syumai | シュウマイを飛ばそう",
-    description: "シュウマイを飛ばして、土管のすき間を抜けるミニゲーム。ハイスコアを目指して、結果をXでシェアしよう。",
+    description:
+      "シュウマイを飛ばして、土管のすき間を抜けるミニゲーム。ハイスコアを目指して、結果をXでシェアしよう。",
     tagline: "飛べ、シュウマイ！",
     intro: "シュウマイを羽ばたかせて、土管のすき間を抜けよう。",
     controls: "またはタップでジャンプ",
