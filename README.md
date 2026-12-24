@@ -47,3 +47,7 @@ npm run deploy
 - [app/page.tsx](app/page.tsx) で入力、ゲームの進行、Canvas への描画を扱います。
 - [worker/index.ts](worker/index.ts) がリクエストを受け、[public/](public/) の画像とともにゲームを配信します。
 - 元の Sites プロジェクトに含まれていた設定や D1 のサンプルも収録しています。ゲームの実行にデータベースは不要です。
+
+## ライセンス
+
+[MIT License](LICENSE) © 2026 syumai
