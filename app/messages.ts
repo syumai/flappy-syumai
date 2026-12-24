@@ -2,6 +2,8 @@ const points = (score: number) => score === 1 ? "point" : "points";
 
 export const messages = {
   en: {
+    language: "Language",
+    auto: "Auto",
     title: "Flappy syumai | Fly, syumai, fly!",
     description: "Guide a flying dumpling through the gaps between pipes. Beat your best score and share it on X.",
     tagline: "FLY HIGH, SYUMAI!",
@@ -27,6 +29,8 @@ export const messages = {
     github: "View the Flappy syumai source code on GitHub",
   },
   ja: {
+    language: "言語",
+    auto: "自動",
     title: "Flappy syumai | シュウマイを飛ばそう",
     description: "シュウマイを飛ばして、土管のすき間を抜けるミニゲーム。ハイスコアを目指して、結果をXでシェアしよう。",
     tagline: "飛べ、シュウマイ！",

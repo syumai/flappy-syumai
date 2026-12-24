@@ -8,6 +8,27 @@ type DevicePosture = EventTarget & { readonly type: string };
 
 type Phase = "ready" | "playing" | "gameover";
 type Pipe = { x: number; top: number; passed: boolean };
+type LanguagePreference = Locale | "auto";
+
+const LANGUAGE_KEY = "flappy-syumai-language";
+const BEST_KEY = "flappy-syumai-best";
+
+function readSetting(key: string) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function saveSetting(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Keep the current game playable when the browser blocks storage.
+  }
+}
 
 const WIDTH = 390;
 const HEIGHT = 540;
@@ -55,8 +76,11 @@ function prepareCanvas(canvas: HTMLCanvasElement) {
   return context;
 }
 
-export default function Game({ locale }: { locale: Locale }) {
+export default function Game({ locale: browserLocale }: { locale: Locale }) {
+  const [preference, setPreference] = useState<LanguagePreference>("auto");
+  const locale = preference === "auto" ? browserLocale : preference;
   const text = messages[locale];
+  const canvasText = useRef(text);
   const [phase, setPhase] = useState<Phase>("ready");
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(0);
@@ -71,6 +95,27 @@ export default function Game({ locale }: { locale: Locale }) {
   const lastTime = useRef(0);
   const nextPipe = useRef(0);
   const pointerDownHandled = useRef(false);
+
+  function selectLanguage(language: LanguagePreference) {
+    setPreference(language);
+    saveSetting(LANGUAGE_KEY, language === "auto" ? null : language);
+  }
+
+  useEffect(() => {
+    const restoreLanguage = () => {
+      const saved = readSetting(LANGUAGE_KEY);
+      setPreference(saved === "ja" || saved === "en" ? saved : "auto");
+    };
+    const frame = requestAnimationFrame(restoreLanguage);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === LANGUAGE_KEY || event.key === null) restoreLanguage();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
   const drawScene = useCallback((birdY = birdYRef.current, pipes = pipesRef.current, currentScore = scoreRef.current) => {
     const canvas = canvasRef.current;
@@ -162,11 +207,20 @@ export default function Game({ locale }: { locale: Locale }) {
       context.stroke();
       context.fillStyle = "#223a31";
       context.font = '700 20px "Fredoka", sans-serif';
-      context.fillText(text.tap, WIDTH / 2, 255);
+      context.fillText(canvasText.current.tap, WIDTH / 2, 255);
       context.font = '700 13px "Zen Maru Gothic", sans-serif';
-      context.fillText(text.keys, WIDTH / 2, 280);
+      context.fillText(canvasText.current.keys, WIDTH / 2, 280);
     }
-  }, [text]);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = text.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", text.description);
+    // Redraw the instructions without restarting the active animation loop.
+    canvasText.current = text;
+    if (phaseRef.current === "ready") drawScene();
+  }, [drawScene, locale, text]);
 
   useEffect(() => {
     const sprite = new Image();
@@ -191,7 +245,7 @@ export default function Game({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setBest(Number(window.localStorage.getItem("flappy-syumai-best") || 0));
+      setBest(Number(readSetting(BEST_KEY)) || 0);
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -209,7 +263,7 @@ export default function Game({ locale }: { locale: Locale }) {
     const finalScore = scoreRef.current;
     setBest((old) => {
       const next = Math.max(old, finalScore);
-      window.localStorage.setItem("flappy-syumai-best", String(next));
+      saveSetting(BEST_KEY, String(next));
       return next;
     });
   }, []);
@@ -298,6 +352,7 @@ export default function Game({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLElement && event.target.closest(".language-picker")) return;
       if (phaseRef.current === "gameover") {
         if (event.code === "KeyR") {
           event.preventDefault();
@@ -344,6 +399,22 @@ export default function Game({ locale }: { locale: Locale }) {
 
   return (
     <main className="arcade-shell">
+      <div className="language-picker" role="group" aria-label={text.language}>
+        {(["auto", "ja", "en"] as const).map(language => (
+          <button
+            type="button"
+            key={language}
+            lang={language === "auto" ? locale : language}
+            aria-pressed={preference === language}
+            onClick={event => {
+              selectLanguage(language);
+              if (event.detail > 0) event.currentTarget.blur();
+            }}
+          >
+            {language === "auto" ? text.auto : language === "ja" ? "日本語" : "English"}
+          </button>
+        ))}
+      </div>
       <section className="intro">
         <p className="eyebrow">{text.tagline}</p>
         <h1>Flappy <span>syumai</span></h1>

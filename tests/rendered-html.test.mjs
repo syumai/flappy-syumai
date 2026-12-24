@@ -38,6 +38,10 @@ for (const [language, expected] of [
     assert.ok(html.includes(`property="og:image" content="https://${host}/${image}"`));
     assert.ok(html.includes(`name="twitter:image" content="https://${host}/${image}"`));
     assert.ok(html.includes(japanese ? "自己ベスト" : "Personal best"));
+    assert.ok(html.includes(`role="group" aria-label="${japanese ? "言語" : "Language"}"`));
+    assert.match(html, /aria-pressed="true">(Auto|自動)<\/button>/);
+    assert.match(html, /lang="ja" aria-pressed="false">日本語<\/button>/);
+    assert.match(html, /lang="en" aria-pressed="false">English<\/button>/);
     assert.ok(html.includes(japanese ? "ゲームを開始、またはシュウマイをジャンプさせる" : "Start the game or make syumai jump"));
     assert.match(html, /<canvas\b/);
     assert.ok(html.includes('href="https://github.com/syumai/flappy-syumai"'));

@@ -12,9 +12,9 @@
 
 ## Languages
 
-- The game supports English and Japanese. It uses the browser’s `Accept-Language` header to select the preferred supported language on each page load.
-- If neither language is listed, the game defaults to English.
-- The controls, in-game prompts, score sharing, and social preview cards all use the selected language.
+- Select **English** or **日本語** in the top-right corner to change languages without interrupting a game. The browser saves your choice in `localStorage` under `flappy-syumai-language`.
+- Select **Auto** to clear the saved choice and use your browser’s preferred language. This is the default. If neither English nor Japanese is listed, the game uses English.
+- Controls, in-game prompts, and score sharing use the selected language. Social preview cards follow the requesting client’s `Accept-Language` header.
 
 ## Development
 
