@@ -15,6 +15,7 @@ test("renders the game and share metadata for the deployed host", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Flappy syumai /);
+  assert.doesNotMatch(html, /ランキングに登録/);
   assert.match(html, /<canvas\b/);
   assert.match(html, /ゲームを開始、またはシュウマイをジャンプさせる/);
   assert.ok(html.includes('href="https://github.com/tanakaworld"'));

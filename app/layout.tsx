@@ -4,11 +4,11 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "flappy-syumai.example.com";
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "flappy.syum.ai";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
   const url = `${protocol}://${host}`;
   const title = "Flappy syumai | シュウマイを飛ばそう";
-  const description = "シュウマイを飛ばして、土管のすき間を抜けるミニゲーム。ハイスコアをランキングに登録しよう。";
+  const description = "シュウマイを飛ばして、土管のすき間を抜けるミニゲーム。ハイスコアを目指して、結果をXでシェアしよう。";
   return {
     title,
     description,

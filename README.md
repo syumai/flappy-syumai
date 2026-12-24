@@ -24,7 +24,7 @@ npm run dev
 | `npm start` | ビルドした Worker をローカルでプレビュー |
 | `npm test` | ビルド後に HTML、シェア用のメタデータ、画像を検証 |
 | `npm run lint` | ESLint を実行 |
-| `npx tsc --noEmit` | ビルド時に生成した Cloudflare の型を使って型チェック |
+| `npm run typecheck` | TypeScript の型チェック |
 
 ## Cloudflare Workers へのデプロイ
 
@@ -34,7 +34,9 @@ npm run dev
 npm run deploy:check
 ```
 
-このコマンドはビルドと `cf deploy --prebuilt --dry-run` を実行します。アカウントの権限や同名の Worker の有無は、公開前にデプロイ先のアカウントで確認してください。
+このコマンドで lint、型チェック、ビルド、テストを実行し、`cf deploy --prebuilt --dry-run` で公開内容を確認します。実際のアップロードは行いません。
+
+初回は `cf` でデプロイ先のアカウントにログインしてください。ゲームで使う画像は静的ファイルとして配信します。データベースやシークレットの設定は不要です。
 
 ```sh
 npx cf auth login
@@ -47,7 +49,6 @@ npm run deploy
 
 - [app/page.tsx](app/page.tsx) で入力、ゲームの進行、Canvas への描画を扱います。
 - [worker/index.ts](worker/index.ts) がリクエストを受け、[public/](public/) の画像とともにゲームを配信します。
-- 元の Sites プロジェクトに含まれていた設定や D1 のサンプルも収録しています。ゲームの実行にデータベースは不要です。
 
 ## ライセンス
 

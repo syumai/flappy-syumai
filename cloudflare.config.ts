@@ -9,7 +9,6 @@ export default defineConfig({
     workersDev: true,
     env: {
       ASSETS: bindings.assets(),
-      IMAGES: bindings.images(),
     },
   },
 });
