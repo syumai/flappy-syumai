@@ -1,55 +1,49 @@
 # Flappy syumai
 
-[Flappy syumai で遊ぶ](https://flappy.syum.ai/)
+- [Play Flappy syumai](https://flappy.syum.ai/) in your browser. Guide a flying dumpling through the gaps between pipes.
+- [@tanakaworld](https://github.com/tanakaworld) designed the [syumai icon](public/syumai.png).
 
-シュウマイをジャンプさせて、土管のすき間を抜けるブラウザゲームです。
-ゲームで使用している[シュウマイのアイコン](public/syumai.png)は、[@tanakaworld](https://github.com/tanakaworld) さんがデザインしました。
+## How to play
 
-- タップ、クリック、Space キー、↑ キーでスタート・ジャンプします。
-- ゲーム終了後は「もう一回遊ぶ」か R キーでリトライできます。
-- ベストスコアはブラウザに保存されます。プレイ結果は X でシェアできます。
+- Tap, click, or press **Space** or **↑** to start and jump.
+- Earn one point for each pair of pipes you pass. Avoid the pipes and the top and bottom of the screen.
+- After a game, press **R** or select **Play again** to retry. You can also share your score on X.
+- Your browser saves your personal best across sessions.
 
-## 開発
+## Languages
 
-Node.js 24.22 以降の 24 系と npm を推奨します。対応する Node.js のバージョンは [package.json](package.json) の `engines` に記載しています。
+- The game supports English and Japanese. It uses the browser’s `Accept-Language` header to select the preferred supported language on each page load.
+- If neither language is listed, the game defaults to English.
+- The controls, in-game prompts, score sharing, and social preview cards all use the selected language.
 
-```sh
-npm ci
-npm run dev
-```
+## Development
 
-| コマンド | 内容 |
-| --- | --- |
-| `npm run build` | vinext と Cloudflare Vite プラグインで Worker と静的ファイルをビルド |
-| `npm start` | ビルドした Worker をローカルでプレビュー |
-| `npm test` | ビルド後に HTML、シェア用のメタデータ、画像を検証 |
-| `npm run lint` | ESLint を実行 |
-| `npm run typecheck` | TypeScript の型チェック |
+- Use Node.js 24.22 or later in the 24.x series and npm. See [package.json](package.json) for all supported versions.
+- Run `npm ci` to install dependencies, then `npm run dev` to start the development server.
+- Run `npm run build` to build the Worker and static assets with vinext and the Cloudflare Vite plugin.
+- Run `npm start` to preview the production build locally.
 
-## Cloudflare Workers へのデプロイ
+## Checks
 
-[cloudflare.config.ts](cloudflare.config.ts) で Worker 名を `flappy-syumai`、カスタムドメインを [flappy.syum.ai](https://flappy.syum.ai/) に設定しています。`workers.dev` での公開は無効です。
+- `npm run lint` runs ESLint.
+- `npm run typecheck` checks TypeScript types.
+- `npm test` builds the Worker and checks language selection, rendered HTML, social metadata, and assets.
+- `npm run deploy:check` runs all three checks and a Cloudflare deployment dry run without uploading files.
 
-```sh
-npm run deploy:check
-```
+## Deploy to Cloudflare Workers
 
-このコマンドで lint、型チェック、ビルド、テストを実行し、`cf deploy --prebuilt --dry-run` で公開内容を確認します。実際のアップロードは行いません。
+- [cloudflare.config.ts](cloudflare.config.ts) maps the `flappy-syumai` Worker to [flappy.syum.ai](https://flappy.syum.ai/). The `workers.dev` subdomain is disabled.
+- If you fork this project, change the Worker name and domain to your own before deploying.
+- Sign in with `npx cf auth login` using the account that manages the domain.
+- Run `npm run deploy:check`, then `npm run deploy` to build and publish the Worker and its static assets. No database or application secrets are required.
 
-初回は `cf` で `syum.ai` ゾーンを管理するアカウントにログインしてください。ゲームで使う画像は静的ファイルとして配信します。データベースやシークレットの設定は不要です。
+## Project structure
 
-```sh
-npx cf auth login
-npm run deploy
-```
+- [app/locale.ts](app/locale.ts) selects the language for each request.
+- [app/messages.ts](app/messages.ts) contains the English and Japanese text.
+- [app/game.tsx](app/game.tsx) handles controls, gameplay, and canvas rendering.
+- [worker/index.ts](worker/index.ts) serves the app alongside static files from [public/](public/).
 
-`npm run deploy` はビルド後に `cf deploy --prebuilt` で公開します。同名の Worker がある場合は更新されます。
+## License
 
-## 構成
-
-- [app/page.tsx](app/page.tsx) で入力、ゲームの進行、Canvas への描画を扱います。
-- [worker/index.ts](worker/index.ts) がリクエストを受け、[public/](public/) の画像とともにゲームを配信します。
-
-## ライセンス
-
-[MIT License](LICENSE) © 2026 syumai
+- [MIT License](LICENSE) © 2026 syumai
