@@ -3,6 +3,7 @@
 [Flappy syumai で遊ぶ](https://flappy.syum.ai/)
 
 シュウマイをジャンプさせて、土管のすき間を抜けるブラウザゲームです。
+ゲームで使用している[シュウマイのアイコン](public/syumai.png)は、[@tanakaworld](https://github.com/tanakaworld) さんがデザインしました。
 
 - タップ、クリック、Space キー、↑ キーでスタート・ジャンプします。
 - ゲーム終了後は「もう一回遊ぶ」か R キーでリトライできます。

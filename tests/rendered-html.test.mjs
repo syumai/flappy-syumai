@@ -17,6 +17,8 @@ test("renders the game and share metadata for the deployed host", async () => {
   assert.match(html, /<title>Flappy syumai /);
   assert.match(html, /<canvas\b/);
   assert.match(html, /ゲームを開始、またはシュウマイをジャンプさせる/);
+  assert.ok(html.includes('href="https://github.com/tanakaworld"'));
+  assert.match(html, /@tanakaworld<\/a> さんがデザインしました。/);
   assert.ok(html.includes(`property="og:image" content="https://${host}/og.png"`));
 });
 
