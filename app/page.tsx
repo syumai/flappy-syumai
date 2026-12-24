@@ -362,10 +362,14 @@ export default function Home() {
 
       <aside className="share-card">
         <p className="eyebrow">READY TO FLY?</p><h2>ベストを目指そう！</h2><p>ゲーム終了後、画面のスコアをそのままXへシェアできます。</p>
-        <footer className="icon-credit">
-          シュウマイのアイコンは、<a href="https://github.com/tanakaworld" target="_blank" rel="noopener noreferrer">@tanakaworld</a> さんがデザインしました。
-        </footer>
       </aside>
+      <a
+        className="github-link"
+        href="https://github.com/syumai/flappy-syumai"
+        aria-label="Flappy syumai のソースコードを GitHub で見る"
+        target="_blank"
+        rel="noopener noreferrer"
+      />
     </main>
   );
 }

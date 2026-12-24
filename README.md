@@ -28,7 +28,7 @@ npm run dev
 
 ## Cloudflare Workers へのデプロイ
 
-[cloudflare.config.ts](cloudflare.config.ts) で Worker 名を `flappy-syumai` に設定しています。公開先は Cloudflare アカウントの `workers.dev` サブドメインです。既存の `flappy.syum.ai` のカスタムドメイン設定は変更しません。
+[cloudflare.config.ts](cloudflare.config.ts) で Worker 名を `flappy-syumai`、カスタムドメインを [flappy.syum.ai](https://flappy.syum.ai/) に設定しています。`workers.dev` での公開は無効です。
 
 ```sh
 npm run deploy:check
@@ -36,7 +36,7 @@ npm run deploy:check
 
 このコマンドで lint、型チェック、ビルド、テストを実行し、`cf deploy --prebuilt --dry-run` で公開内容を確認します。実際のアップロードは行いません。
 
-初回は `cf` でデプロイ先のアカウントにログインしてください。ゲームで使う画像は静的ファイルとして配信します。データベースやシークレットの設定は不要です。
+初回は `cf` で `syum.ai` ゾーンを管理するアカウントにログインしてください。ゲームで使う画像は静的ファイルとして配信します。データベースやシークレットの設定は不要です。
 
 ```sh
 npx cf auth login

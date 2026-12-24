@@ -6,7 +6,8 @@ export default defineConfig({
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-05-15",
     compatibilityFlags: ["nodejs_compat"],
-    workersDev: true,
+    workersDev: false,
+    domains: ["flappy.syum.ai"],
     env: {
       ASSETS: bindings.assets(),
     },
