@@ -1,20 +1,10 @@
-import { cloudflare } from "@cloudflare/vite-plugin";
-import vinext from "vinext";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   lint: {
     options: { typeAware: true, typeCheck: true },
-    plugins: ["typescript", "react", "nextjs", "oxc", "unicorn"],
+    plugins: ["typescript", "react", "oxc", "unicorn"],
   },
-  // Vitest starts a separate production preview for the Worker.
-  plugins:
-    mode === "test"
-      ? []
-      : [
-          vinext(),
-          cloudflare({
-            viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
-          }),
-        ],
-}));
+  plugins: [react()],
+});

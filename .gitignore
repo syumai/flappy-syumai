@@ -1,10 +1,7 @@
 # Dependencies and build output
 /node_modules/
 /dist/
-/.next/
-/.vinext/
 /coverage/
-next-env.d.ts
 *.tsbuildinfo
 
 # Cloudflare and local credentials

@@ -8,10 +8,10 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "types": ["node", "vinext/types"],
+    "types": ["node", "vite/client"],
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true
   },
-  "include": ["app/**/*.tsx", "app/**/*.ts", "worker/**/*.ts", "*.config.ts"]
+  "include": ["app/**/*.tsx", "app/**/*.ts", "*.config.ts"]
 }

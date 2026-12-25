@@ -1,5 +1,3 @@
-"use client";
-
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -89,14 +87,19 @@ function prepareCanvas(canvas: HTMLCanvasElement) {
   return context;
 }
 
+function readLanguage(): LanguagePreference {
+  const saved = readSetting(LANGUAGE_KEY);
+  return saved === "ja" || saved === "en" ? saved : "auto";
+}
+
 export default function Game({ locale: browserLocale }: { locale: Locale }) {
-  const [preference, setPreference] = useState<LanguagePreference>("auto");
+  const [preference, setPreference] = useState(readLanguage);
   const locale = preference === "auto" ? browserLocale : preference;
   const text = messages[locale];
   const canvasText = useRef(text);
   const [phase, setPhase] = useState<Phase>("ready");
   const [score, setScore] = useState(0);
-  const [best, setBest] = useState(0);
+  const [best, setBest] = useState(() => Number(readSetting(BEST_KEY)) || 0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const spriteRef = useRef<HTMLImageElement | null>(null);
   const velocity = useRef(0);
@@ -115,17 +118,11 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
   }
 
   useEffect(() => {
-    const restoreLanguage = () => {
-      const saved = readSetting(LANGUAGE_KEY);
-      setPreference(saved === "ja" || saved === "en" ? saved : "auto");
-    };
-    const frame = requestAnimationFrame(restoreLanguage);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === LANGUAGE_KEY || event.key === null) restoreLanguage();
+      if (event.key === LANGUAGE_KEY || event.key === null) setPreference(readLanguage());
     };
     window.addEventListener("storage", onStorage);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("storage", onStorage);
     };
   }, []);
@@ -263,13 +260,6 @@ export default function Game({ locale: browserLocale }: { locale: Locale }) {
       window.removeEventListener("resize", redraw);
     };
   }, [drawScene]);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setBest(Number(readSetting(BEST_KEY)) || 0);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   useEffect(() => {
     phaseRef.current = phase;
